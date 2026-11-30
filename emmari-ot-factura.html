@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>StarBright OT — Emmarí Vargas</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root {
+  --bg:#07070f;--bg2:#0d0d1a;--surface:#111122;--surface2:#181830;
+  --border:#1e1e3a;--text:#e8e8f0;--muted:#5a5a7a;
+  --cyan:#00ffd0;--cyan-dim:#00ffd022;--cyan-mid:#00ffd044;
+  --red:#ff3355;--red-dim:#ff335522;--blue:#3d9bff;--blue-dim:#3d9bff22;
+  --purple:#9b5fff;--purple-dim:#9b5fff22;--gold:#ffd166;--gold-dim:#ffd16622;
+  --rose:#ff6b9d;--rose-dim:#ff6b9d22;
+  --radius:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,208,0.012) 2px,rgba(0,255,208,0.012) 4px);pointer-events:none;z-index:9999;}
+
+.app-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 16px 10px;position:sticky;top:0;z-index:100;}
+.header-top{display:flex;align-items:center;justify-content:space-between;}
+.header-logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:32px;height:32px;border:1.5px solid var(--rose);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;background:var(--rose-dim);}
+.header-title{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;letter-spacing:0.1em;color:var(--rose);text-transform:uppercase;}
+.header-sub{font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:0.05em;margin-top:1px;}
+.header-status{display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--muted);}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--rose);animation:pulse-dot 2s infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;box-shadow:0 0 4px var(--rose);}50%{opacity:0.4;box-shadow:none;}}
+
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 4px;}
+.tab{flex:1;padding:10px 4px;text-align:center;color:var(--muted);font-family:'Rajdhani',sans-serif;font-size:0.72rem;font-weight:600;cursor:pointer;letter-spacing:0.08em;text-transform:uppercase;border:none;background:none;position:relative;transition:color 0.2s;}
+.tab.active{color:var(--rose);}
+.tab.active::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:var(--rose);box-shadow:0 0 8px var(--rose);}
+.tab .badge{position:absolute;top:4px;right:4px;background:var(--red);color:white;border-radius:10px;padding:1px 5px;font-size:0.55rem;font-weight:700;font-family:'Share Tech Mono',monospace;}
+
+.main{padding:14px;max-width:680px;margin:0 auto;animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.section-title{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text);margin-bottom:2px;}
+.section-title span{color:var(--rose);}
+.section-sub{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--muted);margin-bottom:16px;}
+.storage-ok{color:var(--rose)!important;}
+
+.date-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;}
+.date-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--rose);box-shadow:0 0 8px var(--rose);}
+.date-card label{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);white-space:nowrap;text-transform:uppercase;}
+.date-card input[type="date"]{border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-family:'Share Tech Mono',monospace;font-size:0.85rem;background:var(--bg);color:var(--text);flex:1;outline:none;}
+.date-card input[type="date"]:focus{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose-dim);}
+.day-label{background:var(--rose-dim);color:var(--rose);border:1px solid var(--rose);padding:5px 12px;border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;white-space:nowrap;}
+
+.yo-falte-btn{width:100%;padding:11px 16px;margin-bottom:12px;background:var(--purple-dim);color:var(--purple);border:1px dashed var(--purple);border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.06em;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;text-transform:uppercase;}
+.yo-falte-btn.active{border-style:solid;box-shadow:0 0 16px var(--purple-dim);}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.legend-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0;}
+
+/* Rate badges */
+.rate-badge{font-family:'Share Tech Mono',monospace;font-size:0.6rem;padding:2px 6px;border-radius:3px;font-weight:700;flex-shrink:0;}
+.rate-habla{background:#001a12;color:var(--cyan);border:1px solid #003322;}
+.rate-orom{background:#1a0010;color:var(--rose);border:1px solid #330022;}
+
+/* STUDENT CARDS */
+.students-grid{display:flex;flex-direction:column;gap:6px;}
+.student-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:all 0.2s;position:relative;}
+.student-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--muted);transition:all 0.2s;}
+.student-card.attended::before{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+.student-card.absent::before{background:var(--red);box-shadow:0 0 8px var(--red);}
+.student-card.substituted::before{background:var(--blue);box-shadow:0 0 8px var(--blue);}
+.student-card.harold-absent::before{background:var(--purple);box-shadow:0 0 8px var(--purple);}
+.student-card.attended{background:#0a1a18;border-color:#1a3a32;}
+.student-card.absent{background:#1a0a0e;border-color:#3a1a22;}
+.student-card.substituted{background:#0a1020;border-color:#1a2a40;}
+.student-card.harold-absent{background:#130a1a;border-color:#2a1a3a;opacity:0.8;}
+
+.student-main{display:flex;align-items:center;padding:11px 14px;gap:10px;}
+.status-circle{width:32px;height:32px;border-radius:4px;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;transition:all 0.15s;background:var(--surface2);}
+.attended .status-circle{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px var(--cyan-dim);}
+.absent .status-circle{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+.substituted .status-circle{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);}
+.harold-absent .status-circle{background:var(--purple-dim);border-color:var(--purple);color:var(--purple);}
+
+.student-info{flex:1;min-width:0;}
+.student-name{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.92rem;letter-spacing:0.03em;}
+.student-time{font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--muted);margin-top:1px;}
+.sub-label{font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--blue);display:none;margin-top:2px;}
+.sub-label.show{display:block;}
+
+.status-toggle{display:flex;gap:4px;flex-shrink:0;}
+.st-btn{width:30px;height:30px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:0.8rem;display:flex;align-items:center;justify-content:center;transition:all 0.15s;color:var(--muted);}
+.st-btn:hover{transform:scale(1.1);}
+.st-btn.active-green{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px var(--cyan-dim);}
+.st-btn.active-red{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+.st-btn:disabled{opacity:0.25;cursor:not-allowed;transform:none;}
+
+/* SUB PANEL */
+.sub-panel{display:none;padding:10px 14px 12px;border-top:1px solid #3a1a22;background:#110810;}
+.sub-panel.open{display:block;}
+.sub-panel-title{font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--red);margin-bottom:8px;text-transform:uppercase;}
+.sub-grid{display:flex;flex-wrap:wrap;gap:4px;}
+.sub-btn{padding:4px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface2);font-family:'Exo 2',sans-serif;font-size:0.72rem;color:var(--text);cursor:pointer;transition:all 0.15s;}
+.sub-btn.selected{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);font-weight:600;}
+
+/* FLEX SLOT */
+.flex-card{background:var(--surface);border:1px dashed #2a1a3a;border-radius:var(--radius);}
+.flex-card::before{background:var(--purple)!important;}
+.flex-slot-inner{padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.flex-slot-time{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--purple);white-space:nowrap;min-width:70px;}
+.flex-select{flex:1;background:var(--bg);border:1px solid #2a1a3a;border-radius:var(--radius);color:var(--text);font-family:'Exo 2',sans-serif;font-size:0.8rem;padding:7px 10px;outline:none;cursor:pointer;}
+.flex-select:focus{border-color:var(--purple);box-shadow:0 0 0 2px var(--purple-dim);}
+.flex-label{font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--purple);text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;}
+
+/* SAVE BTN */
+.save-btn{width:100%;margin-top:18px;padding:14px;background:linear-gradient(135deg,#1a0010,#200015);color:var(--rose);border:1px solid var(--rose);border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;box-shadow:0 0 20px var(--rose-dim);}
+.save-btn:hover{box-shadow:0 0 30px #ff6b9d44;}
+.save-btn:active{transform:scale(0.98);}
+
+/* PENDIENTES */
+.pendientes-header{background:linear-gradient(135deg,#1a0a2a,#130520);border:1px solid var(--purple);border-radius:var(--radius);padding:14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 0 20px var(--purple-dim);}
+.pendientes-header h2{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--purple);}
+.pendientes-count{font-family:'Share Tech Mono',monospace;font-size:2rem;color:var(--purple);line-height:1;}
+.pendientes-count span{font-size:0.7rem;opacity:0.7;display:block;}
+.pending-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:6px;position:relative;overflow:hidden;}
+.pending-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--purple);box-shadow:0 0 6px var(--purple);}
+.pending-card.repuesto{opacity:0.4;background:#0a1a18;}
+.pending-card.repuesto::before{background:var(--cyan);}
+.pending-info{flex:1;}
+.pending-name{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.95rem;letter-spacing:0.04em;}
+.pending-meta{font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:var(--muted);margin-top:2px;}
+.pending-meta.repuesto-label{color:var(--cyan);}
+.reponer-btn{padding:6px 12px;border-radius:var(--radius);border:1px solid var(--cyan);background:transparent;color:var(--cyan);font-family:'Rajdhani',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;transition:all 0.15s;white-space:nowrap;}
+.reponer-btn:hover{background:var(--cyan-dim);}
+.reponer-btn.done{background:var(--cyan-dim);}
+.reponer-btn.done:hover{background:var(--red-dim);border-color:var(--red);color:var(--red);}
+.pendientes-empty{text-align:center;padding:40px 20px;color:var(--muted);}
+
+/* HISTORIAL */
+.history-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;overflow:hidden;}
+.history-card-header{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:background 0.15s;}
+.history-card-header:hover{background:var(--surface2);}
+.history-date{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.9rem;letter-spacing:0.04em;}
+.history-count{background:var(--rose-dim);color:var(--rose);border:1px solid var(--rose);border-radius:var(--radius);padding:2px 10px;font-family:'Share Tech Mono',monospace;font-size:0.68rem;}
+.history-count.purple-badge{background:var(--purple-dim);color:var(--purple);border-color:var(--purple);}
+.history-body{padding:8px 14px;display:none;}
+.history-body.open{display:block;}
+.history-pill{display:inline-block;border-radius:3px;padding:2px 8px;font-family:'Share Tech Mono',monospace;font-size:0.68rem;margin:2px;background:var(--cyan-dim);color:var(--cyan);border:1px solid #1a3a32;}
+.history-pill.absent-pill{background:var(--red-dim);color:var(--red);border-color:#3a1a22;}
+.history-pill.sub-pill{background:var(--blue-dim);color:var(--blue);border-color:#1a2a40;}
+.history-pill.flex-pill{background:var(--purple-dim);color:var(--purple);border-color:#2a1a3a;}
+.history-pill.harold-pill{background:var(--purple-dim);color:var(--purple);border-color:#2a1a3a;}
+
+/* FACTURA */
+.period-selector{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;}
+.period-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+.period-row label{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);white-space:nowrap;text-transform:uppercase;}
+.period-row input,.num-factura-row input{border:1px solid var(--border);border-radius:var(--radius);padding:7px 10px;font-family:'Share Tech Mono',monospace;font-size:0.82rem;background:var(--bg);color:var(--text);width:140px;outline:none;}
+.period-row input:focus,.num-factura-row input:focus{border-color:var(--rose);}
+.num-factura-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.num-factura-row label{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--muted);white-space:nowrap;text-transform:uppercase;}
+.num-factura-row input{width:180px;}
+.gen-btn{width:100%;padding:13px;margin-top:12px;background:linear-gradient(135deg,#1a0010,#200015);color:var(--rose);border:1px solid var(--rose);border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+
+/* INVOICE */
+.invoice-preview{background:white;border-radius:var(--radius);padding:24px;margin-top:14px;border:1px solid var(--border);}
+.inv-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1a1714;}
+.inv-name{font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700;color:#1a1714;}
+.inv-lic{font-size:0.8rem;color:#7a756e;}
+.inv-title{font-family:'Rajdhani',sans-serif;font-size:1.8rem;font-weight:700;color:#1a1714;letter-spacing:0.08em;}
+.inv-meta{font-size:0.76rem;color:#7a756e;margin-top:4px;line-height:1.7;}
+.inv-table{width:100%;border-collapse:collapse;font-size:0.78rem;margin-bottom:12px;}
+.inv-table th{background:#1a1714;color:white;padding:7px 8px;text-align:left;font-weight:700;font-size:0.7rem;text-transform:uppercase;letter-spacing:0.05em;font-family:'Rajdhani',sans-serif;}
+.inv-table td{padding:6px 8px;border-bottom:1px solid #e8e8e8;color:#1a1714;}
+.inv-table tr:nth-child(even) td{background:#f8f7f5;}
+.inv-signatures{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;padding-top:16px;border-top:1px solid #e8e8e8;font-size:0.72rem;color:#7a756e;}
+.sig-line{border-bottom:1px solid #1a1714;height:24px;margin-bottom:4px;}
+.print-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);font-family:'Rajdhani',sans-serif;font-size:0.8rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;cursor:pointer;color:var(--text);transition:all 0.15s;}
+.print-btn:hover{border-color:var(--rose);color:var(--rose);}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface);color:var(--rose);border:1px solid var(--rose);padding:10px 20px;border-radius:var(--radius);font-family:'Share Tech Mono',monospace;font-size:0.8rem;opacity:0;transition:all 0.3s;z-index:9998;white-space:nowrap;box-shadow:0 0 20px var(--rose-dim);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.empty-msg{text-align:center;padding:40px 20px;font-family:'Share Tech Mono',monospace;font-size:0.8rem;color:var(--muted);}
+
+@media print{
+  body::before{display:none;}
+  .app-header,.tabs,.period-selector,.gen-btn,.section-title,.section-sub,.print-btn{display:none!important;}
+  .invoice-preview{border:none;padding:0;}
+  body{background:white;}
+}
+@media(max-width:480px){
+  .inv-header{flex-direction:column;gap:8px;}
+  .period-row{flex-direction:column;align-items:flex-start;}
+  .period-row input{width:100%;}
+}
+/* ═══ TEMA ROSA CLARO · EMMARÍ ═══ */
+:root{
+  --bg:#fff6f9;--bg2:#ffffff;--surface:#ffffff;--surface2:#fff0f5;
+  --border:#f7d3e0;--text:#5b2f43;--muted:#c08aa2;
+  --rose:#ec5f95;--rose-dim:#ffe1ec;
+  --cyan:#3fbf98;--cyan-dim:#e0f7ef;--cyan-mid:#bfeedd;
+  --red:#ff6b81;--red-dim:#ffe4e8;
+  --blue:#8a9cff;--blue-dim:#eceffe;
+  --purple:#b88cf5;--purple-dim:#f3ebff;
+  --gold:#ffb86b;--gold-dim:#fff2e2;
+  --radius:16px;
+}
+body{font-family:'Nunito',sans-serif;background:linear-gradient(180deg,#fff0f6 0%,#fff9fb 40%,#fff6f9 100%);}
+body::before{display:none;}
+.app-header{background:rgba(255,255,255,0.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.logo-icon{width:38px;height:38px;border:none;border-radius:50%;background:var(--rose-dim);font-size:1.15rem;box-shadow:0 2px 8px #ec5f9530;}
+.header-title,.section-title,.tab,.day-label,.student-name,.pending-name,.history-date,.save-btn,.gen-btn,.yo-falte-btn,.print-btn,.reponer-btn,.pendientes-header h2,.inv-name,.inv-title{font-family:'Quicksand',sans-serif;}
+.header-title{letter-spacing:0.02em;text-transform:none;font-size:1.25rem;}
+.header-sub,.header-status,.section-sub,.date-card label,.date-card input[type="date"],.legend,.rate-badge,.student-time,.sub-label,.sub-panel-title,.flex-slot-time,.flex-label,.pendientes-count,.pending-meta,.history-count,.history-pill,.period-row label,.period-row input,.num-factura-row label,.num-factura-row input,.toast,.empty-msg,.tab .badge{font-family:'Nunito',sans-serif;}
+.status-dot{background:var(--rose);}
+@keyframes pulse-dot{0%,100%{opacity:1;box-shadow:0 0 6px var(--rose);}50%{opacity:0.5;box-shadow:none;}}
+.tabs{background:#fff;padding:4px 6px;}
+.tab{font-size:0.78rem;letter-spacing:0.02em;text-transform:none;font-weight:700;border-radius:12px;}
+.tab.active{color:var(--rose);background:var(--rose-dim);}
+.tab.active::after{display:none;}
+.tab .badge{background:var(--rose);}
+.section-title{text-transform:none;letter-spacing:0.01em;}
+.section-sub{text-transform:none;}
+.date-card,.student-card,.period-selector,.history-card,.pending-card{box-shadow:0 2px 10px #ec5f9512;}
+.date-card::before,.student-card::before,.pending-card::before{width:4px;border-radius:0 4px 4px 0;box-shadow:none!important;}
+.date-card input[type="date"],.period-row input,.num-factura-row input,.flex-select{background:#fff8fb;color:var(--text);border-radius:12px;}
+.day-label{border-radius:999px;text-transform:none;letter-spacing:0.02em;}
+.yo-falte-btn{border-radius:999px;text-transform:none;letter-spacing:0.01em;}
+.yo-falte-btn.active{box-shadow:0 2px 12px #b88cf540;}
+.legend{text-transform:none;}
+.rate-badge{border-radius:999px;padding:2px 8px;}
+.rate-orom{background:var(--rose-dim);color:var(--rose);border:1px solid #f9c3d7;}
+.student-card.attended{background:#f2fcf8;border-color:#c9eedf;}
+.student-card.absent{background:#fff4f6;border-color:#ffd0d8;}
+.student-card.substituted{background:#f5f6ff;border-color:#d6dcff;}
+.student-card.harold-absent{background:#faf5ff;border-color:#e6d6fb;}
+.status-circle,.st-btn{border-radius:50%;}
+.sub-panel{background:#fff7f9;border-top:1px solid #ffd6de;}
+.sub-btn{border-radius:999px;background:#fff;}
+.flex-card{border:1.5px dashed #f4b8cf;background:#fffafc;}
+.flex-card::before{background:var(--rose)!important;}
+.flex-slot-time{color:var(--rose);}
+.save-btn,.gen-btn{background:linear-gradient(135deg,#ff8db5,#ec5f95);color:#fff;border:none;border-radius:999px;letter-spacing:0.04em;text-transform:none;box-shadow:0 6px 18px #ec5f9545;}
+.save-btn:hover{box-shadow:0 8px 24px #ec5f9560;}
+.history-card-header:hover{background:#fff5f9;}
+.history-count{border-radius:999px;}
+.history-pill{border-radius:999px;}
+.print-btn{border-radius:999px;background:#fff;text-transform:none;}
+.toast{background:#fff;border-radius:999px;box-shadow:0 6px 20px #ec5f9535;}
+.invoice-preview{border-radius:16px;}
+.inv-table th{background:#5b2f43;font-family:'Quicksand',sans-serif;}
+.inv-table tr:nth-child(even) td{background:#fff5f8;}
+.empty-msg{text-transform:none;}
+
+/* ═══ PESTAÑA DEBO ═══ */
+.debo-total{background:linear-gradient(135deg,#ffe3ee,#fff0f6);border:1px solid #f7c6d8;border-radius:var(--radius);padding:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.debo-total h2{font-family:'Quicksand',sans-serif;font-size:1.05rem;font-weight:700;color:var(--rose);}
+.debo-total p{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+.debo-num{font-family:'Quicksand',sans-serif;font-size:2.2rem;font-weight:700;color:var(--rose);line-height:1;text-align:center;}
+.debo-num span{display:block;font-size:0.65rem;font-weight:600;color:var(--muted);}
+.add-toggle{width:100%;padding:12px;border-radius:999px;border:1.5px dashed var(--rose);background:#fff;color:var(--rose);font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.92rem;cursor:pointer;margin-bottom:12px;}
+.add-form{display:none;background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px;box-shadow:0 2px 10px #ec5f9512;}
+.add-form.open{display:block;}
+.f-label{font-size:0.72rem;font-weight:700;color:var(--muted);margin:10px 0 5px;display:block;}
+.f-label:first-child{margin-top:0;}
+.f-select,.f-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:#fff8fb;color:var(--text);font-family:'Nunito',sans-serif;font-size:0.9rem;outline:none;}
+.f-select:focus,.f-input:focus{border-color:var(--rose);}
+.seg{display:flex;gap:6px;}
+.seg button{flex:1;padding:8px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--muted);font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
+.seg button.on{background:var(--rose-dim);border-color:var(--rose);color:var(--rose);}
+.stepper{display:flex;align-items:center;gap:10px;}
+.stepper button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--rose);font-size:1.1rem;font-weight:700;cursor:pointer;}
+.stepper .val{font-family:'Quicksand',sans-serif;font-weight:700;font-size:1.3rem;min-width:34px;text-align:center;}
+.add-btn{width:100%;margin-top:14px;padding:11px;border-radius:999px;border:none;background:linear-gradient(135deg,#ff8db5,#ec5f95);color:#fff;font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.92rem;cursor:pointer;}
+.debt-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;margin-bottom:8px;box-shadow:0 2px 10px #ec5f9512;}
+.debt-top{display:flex;align-items:center;gap:8px;}
+.debt-name{font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.98rem;flex:1;}
+.tipo-pill{font-size:0.64rem;font-weight:700;padding:3px 9px;border-radius:999px;}
+.tipo-rep{background:var(--rose-dim);color:var(--rose);}
+.tipo-comp{background:var(--purple-dim);color:var(--purple);}
+.debt-count{font-size:0.8rem;color:var(--text);margin-top:6px;font-weight:600;}
+.debt-count b{color:var(--rose);}
+.bar{height:7px;border-radius:999px;background:#fde7ef;margin-top:6px;overflow:hidden;}
+.bar div{height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9cc0,#ec5f95);transition:width 0.3s;}
+.debt-note{font-size:0.74rem;color:var(--muted);margin-top:6px;font-style:italic;}
+.debt-dates{font-size:0.7rem;color:var(--muted);margin-top:5px;}
+.debt-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.d-btn{padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text);font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.78rem;cursor:pointer;}
+.d-btn.main{background:var(--cyan-dim);border-color:var(--cyan);color:#249a76;flex:1;}
+.d-btn.del{color:var(--red);}
+.done-title{font-family:'Quicksand',sans-serif;font-weight:700;font-size:0.85rem;color:var(--muted);margin:18px 0 8px;cursor:pointer;}
+.debt-card.done{opacity:0.6;background:#f6fcf9;}
+
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="header-logo">
+      <div class="logo-icon">💓</div>
+      <div>
+        <div class="header-title">StarBright <span style="color:var(--muted);font-weight:400">OT</span></div>
+        <div class="header-sub">Emmarí Vargas · Asistente de Terapia Ocupacional</div>
+      </div>
+    </div>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      2026-27
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('asistencia')">🌸 Asist.</button>
+  <button class="tab" onclick="showTab('pendientes')" id="tab-btn-pendientes">💗 Debo</button>
+  <button class="tab" onclick="showTab('historial')">🗓 Historial</button>
+  <button class="tab" onclick="showTab('factura')">🧾 Factura</button>
+</div>
+
+<!-- ASISTENCIA -->
+<div id="tab-asistencia" class="main">
+  <p class="section-title">🌸 Marcar <span>asistencia</span></p>
+  <p class="section-sub" id="storage-msg">Cargando...</p>
+  <div class="date-card">
+    <label>FECHA</label>
+    <input type="date" id="attendance-date" onchange="renderStudents()">
+    <span class="day-label" id="day-name">—</span>
+  </div>
+  <button class="yo-falte-btn" id="yo-falte-btn" onclick="toggleHaroldAbsent()">
+    🤒 Yo falté hoy (no se factura este día)
+  </button>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot" style="background:var(--cyan)"></span>ASISTIÓ</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--red)"></span>FALTÓ</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>SUSTITUCIÓN</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--purple)"></span>YO FALTÉ</span>
+    <span class="legend-item"><span class="legend-dot" style="background:var(--rose)"></span>$28 / TERAPIA</span>
+  </div>
+  <div class="students-grid" id="students-list">
+    <div class="empty-msg">Selecciona una fecha para cargar estudiantes</div>
+  </div>
+  <button class="save-btn" onclick="saveAttendance()">Guardar asistencia 💓</button>
+</div>
+
+<!-- PENDIENTES -->
+<div id="tab-pendientes" class="main" style="display:none">
+  <p class="section-title">💗 Terapias que <span>debo</span></p>
+  <p class="section-sub">Reposiciones y compensatorias · no afecta la factura</p>
+  <div id="debo-summary"></div>
+  <button class="add-toggle" onclick="toggleAddForm()">＋ Añadir terapias que debo</button>
+  <div class="add-form" id="add-form">
+    <label class="f-label">ESTUDIANTE</label>
+    <select class="f-select" id="debo-student"></select>
+    <label class="f-label">TIPO</label>
+    <div class="seg" id="debo-tipo">
+      <button class="on" data-v="Reposición" onclick="setTipo(this)">Reposición</button>
+      <button data-v="Compensatoria" onclick="setTipo(this)">Compensatoria</button>
+    </div>
+    <label class="f-label">¿CUÁNTAS DEBO?</label>
+    <div class="stepper">
+      <button onclick="stepQty(-1)">−</button>
+      <span class="val" id="debo-qty">1</span>
+      <button onclick="stepQty(1)">+</button>
+    </div>
+    <label class="f-label">NOTA (OPCIONAL)</label>
+    <input class="f-input" id="debo-nota" placeholder="Ej. faltó con excusa 14/nov">
+    <button class="add-btn" onclick="addDeuda()">Guardar 💓</button>
+  </div>
+  <div id="pendientes-list"></div>
+</div>
+
+<!-- HISTORIAL -->
+<div id="tab-historial" class="main" style="display:none">
+  <p class="section-title">🗓 <span>Historial</span></p>
+  <p class="section-sub">Todos los días guardados</p>
+  <div id="historial-list"></div>
+</div>
+
+<!-- FACTURA -->
+<div id="tab-factura" class="main" style="display:none">
+  <p class="section-title">🧾 Generar <span>factura</span></p>
+  <p class="section-sub">Selecciona el período de servicio</p>
+  <div class="period-selector">
+    <div class="period-row">
+      <label>DESDE</label><input type="date" id="period-start">
+      <label>HASTA</label><input type="date" id="period-end">
+    </div>
+    <div class="num-factura-row">
+      <label>NÚM. FACTURA</label>
+      <input type="text" id="num-factura" placeholder="OT-001">
+    </div>
+    <button class="gen-btn" onclick="generateInvoice()">Generar factura 💓</button>
+  </div>
+  <div id="invoice-output"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+// Tarifa fija: $28 por terapia
+const RATE = 28;
+const ALL_STUDENTS = [
+  { name: "Abel", rate: RATE },
+  { name: "Alan", rate: RATE },
+  { name: "Andrés M.", rate: RATE },
+  { name: "Chris W.", rate: RATE },
+  { name: "Gael", rate: RATE },
+  { name: "Iker González", rate: RATE },
+  { name: "Jael L.", rate: RATE },
+  { name: "Jexander", rate: RATE },
+  { name: "Jomar", rate: RATE },
+  { name: "Mauricio", rate: RATE },
+  { name: "Paula", rate: RATE },
+  { name: "Pedro", rate: RATE },
+  { name: "Sebastián Pérez", rate: RATE },
+  { name: "Tommy", rate: RATE },
+];
+
+function getStudentInfo(name) {
+  return ALL_STUDENTS.find(s => s.name === name) || { name, rate: RATE };
+}
+
+const SCHEDULE = {
+  Lunes: [
+    { name: "Paula", time: "8:00-8:45" },
+    { name: "Jexander", time: "8:45-9:30" },
+    { name: "Mauricio", time: "9:30-10:15" },
+    { name: "Sebastián Pérez", time: "10:15-11:00" },
+    { name: "Gael", time: "11:00-11:45" },
+    { name: "Pedro", time: "11:45-12:30" },
+    { name: "Jael L.", time: "12:30-1:15" },
+    { name: null, time: "1:15-2:00", flex: true, slotId: "flex1" },
+  ],
+  Martes: [
+    { name: "Andrés M.", time: "8:00-8:45" },
+    { name: "Iker González", time: "8:45-9:30" },
+    { name: "Sebastián Pérez", time: "9:30-10:15" },
+    { name: "Chris W.", time: "10:15-11:00" },
+    { name: "Abel", time: "11:00-11:45" },
+    { name: "Alan", time: "11:45-12:30" },
+    { name: "Gael", time: "12:30-1:15" },
+    { name: null, time: "1:15-2:00", flex: true, slotId: "flex1" },
+  ],
+  Miércoles: [
+    { name: "Andrés M.", time: "8:00-8:45" },
+    { name: "Jael L.", time: "8:45-9:30" },
+    { name: "Jomar", time: "9:30-10:15" },
+    { name: "Paula", time: "10:15-11:00" },
+    { name: "Abel", time: "11:00-11:45" },
+    { name: "Tommy", time: "11:45-12:30" },
+    { name: "Alan", time: "12:30-1:15" },
+    { name: null, time: "1:15-2:00", flex: true, slotId: "flex1" },
+  ],
+  Jueves: [
+    { name: "Andrés M.", time: "8:00-8:45" },
+    { name: "Mauricio", time: "8:45-9:30" },
+    { name: "Iker González", time: "9:30-10:15" },
+    { name: "Chris W.", time: "10:15-11:00" },
+    { name: "Tommy", time: "11:00-11:45" },
+    { name: "Alan", time: "11:45-12:30" },
+    { name: "Jexander", time: "12:30-1:15" },
+    { name: null, time: "1:15-2:00", flex: true, slotId: "flex1" },
+  ],
+  Viernes: [
+    { name: "Paula", time: "8:00-8:45" },
+    { name: "Jael L.", time: "8:45-9:30" },
+    { name: "Jomar", time: "9:30-10:15" },
+    { name: "Pedro", time: "10:15-11:00" },
+    { name: "Chris W.", time: "11:00-11:45" },
+    { name: null, time: "11:45-12:30", flex: true, slotId: "flex1" },
+  ],
+};
+
+const DAYS = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const MONTHS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+let attendance = {};
+let deudas = [];
+let currentStatuses = {};
+let currentSubs = {};
+let currentFlex = {};
+let terapAusente = false;
+
+// ── STORAGE ───────────────────────────────────────────────────
+function getStorage() {
+  try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); return localStorage; } catch(e) {}
+  try { sessionStorage.setItem('_t','1'); sessionStorage.removeItem('_t'); return sessionStorage; } catch(e) {}
+  return null;
+}
+
+function loadData() {
+  const el = document.getElementById('storage-msg');
+  const store = getStorage();
+  try {
+    if (!store) throw new Error('no storage');
+    const a = store.getItem('starbright_ot_emmari_v1');
+    const p = store.getItem('starbright_ot_emmari_debo_v1');
+    attendance = a ? JSON.parse(a) : {};
+    deudas = p ? JSON.parse(p) : [];
+    const n = Object.keys(attendance).length;
+    el.textContent = n > 0 ? `💾 ${n} día(s) guardado(s)` : `💾 Lista — guarda tu primera asistencia`;
+    el.className = 'section-sub storage-ok';
+  } catch(e) {
+    attendance = {}; deudas = [];
+    el.textContent = '⚠️ ABRE DESDE SAFARI PARA GUARDAR DATOS';
+    el.style.color = 'var(--red)';
+  }
+}
+
+function saveData() {
+  const store = getStorage();
+  try {
+    if (!store) throw new Error('no storage');
+    store.setItem('starbright_ot_emmari_v1', JSON.stringify(attendance));
+    store.setItem('starbright_ot_emmari_debo_v1', JSON.stringify(deudas));
+  } catch(e) { showToast('⚠️ Error guardando. Abre desde Safari.'); }
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function showTab(name) {
+  ['asistencia','pendientes','historial','factura'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? '' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((btn, i) => {
+    btn.classList.toggle('active', ['asistencia','pendientes','historial','factura'][i] === name);
+  });
+  if (name === 'pendientes') renderPendientes();
+  if (name === 'historial') renderHistorial();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── ATTENDANCE RENDER ─────────────────────────────────────────
+function renderStudents() {
+  const dateVal = document.getElementById('attendance-date').value;
+  if (!dateVal) {
+    document.getElementById('students-list').innerHTML = '<div class="empty-msg">Selecciona una fecha</div>';
+    return;
+  }
+  const d = new Date(dateVal + 'T12:00:00');
+  const dayName = DAYS[d.getDay()];
+  const dayLabel = document.getElementById('day-name');
+  if (dayLabel) dayLabel.textContent = dayName;
+
+  const saved = attendance[dateVal] || {};
+  currentStatuses = saved.statuses ? { ...saved.statuses } : {};
+  currentSubs = saved.subs ? { ...saved.subs } : {};
+  currentFlex = saved.flex ? { ...saved.flex } : {};
+  terapAusente = saved.terapAusente || false;
+
+  const btn = document.getElementById('yo-falte-btn');
+  if (btn) {
+    btn.classList.toggle('active', terapAusente);
+    btn.textContent = terapAusente
+      ? '✓ Marcado: yo falté — este día no se factura'
+      : '🤒 Yo falté hoy (no se factura este día)';
+  }
+
+  const students = SCHEDULE[dayName] || [];
+  if (!students.length) {
+    document.getElementById('students-list').innerHTML = '<div class="empty-msg">No hay estudiantes este día</div>';
+    return;
+  }
+  renderStudentCards(students);
+}
+
+function renderStudentCards(students) {
+  const list = document.getElementById('students-list');
+  list.innerHTML = '';
+  students.forEach(s => {
+    if (s.flex) {
+      list.appendChild(renderFlexCard(s));
+    } else {
+      list.appendChild(renderRegularCard(s));
+    }
+  });
+}
+
+function renderRegularCard(s) {
+  const info = getStudentInfo(s.name);
+  const status = currentStatuses[s.name] || 'none';
+  const sub = currentSubs[s.name] || null;
+  const cardClass = terapAusente ? 'harold-absent'
+    : status === 'attended' ? 'attended'
+    : status === 'absent' ? 'absent'
+    : status === 'substituted' ? 'substituted' : '';
+  const icon = terapAusente ? '👤'
+    : status === 'attended' ? '✓'
+    : status === 'absent' ? '✕'
+    : status === 'substituted' ? '↔' : '—';
+  const rateBadge = `<span class="rate-badge rate-orom">$${info.rate}</span>`;
+
+  const div = document.createElement('div');
+  div.className = `student-card ${cardClass}`;
+  div.id = `card-${s.name.replace(/\s/g,'_')}`;
+  div.innerHTML = `
+    <div class="student-main">
+      <div class="status-circle">${icon}</div>
+      <div class="student-info">
+        <div class="student-name">${s.name}</div>
+        <div class="student-time">${s.time} ${rateBadge}</div>
+        <div class="sub-label ${sub ? 'show' : ''}" id="sublabel-${s.name.replace(/\s/g,'_')}">
+          ${sub ? '↔ SUSTITUCIÓN: ' + sub : ''}
+        </div>
+      </div>
+      <div class="status-toggle">
+        <button class="st-btn ${status === 'attended' ? 'active-green' : ''}"
+          onclick="setStatus('${s.name}','attended')" ${terapAusente ? 'disabled' : ''}>✓</button>
+        <button class="st-btn ${status === 'absent' ? 'active-red' : ''}"
+          onclick="setStatus('${s.name}','absent')" ${terapAusente ? 'disabled' : ''}>✕</button>
+      </div>
+    </div>
+    <div class="sub-panel ${status === 'absent' ? 'open' : ''}" id="subpanel-${s.name.replace(/\s/g,'_')}">
+      <div class="sub-panel-title">¿VINO UN SUSTITUTO?</div>
+      <div class="sub-grid">
+        ${ALL_STUDENTS.map(st => `<button class="sub-btn ${sub === st.name ? 'selected' : ''}"
+          onclick="setSub('${s.name}','${st.name}')">${st.name}</button>`).join('')}
+        <button class="sub-btn ${sub ? '' : 'selected'}" onclick="setSub('${s.name}',null)">✕ NINGUNO</button>
+      </div>
+    </div>`;
+  return div;
+}
+
+function renderFlexCard(s) {
+  const selected = currentFlex[s.slotId] || '';
+  const div = document.createElement('div');
+  div.className = 'student-card flex-card';
+  div.innerHTML = `
+    <div class="flex-slot-inner">
+      <span class="flex-slot-time">🕐 ${s.time}</span>
+      <select class="flex-select" onchange="setFlex('${s.slotId}', this.value)">
+        <option value="">— ESPACIO ADICIONAL: SELECCIONAR ESTUDIANTE —</option>
+        ${ALL_STUDENTS.map(st =>
+          `<option value="${st.name}" ${selected === st.name ? 'selected' : ''}>
+            ${st.name}
+          </option>`
+        ).join('')}
+      </select>
+    </div>`;
+  return div;
+}
+
+function setStatus(name, status) {
+  if (terapAusente) return;
+  const safeName = name.replace(/\s/g,'_');
+  const card = document.getElementById(`card-${safeName}`);
+  const subPanel = document.getElementById(`subpanel-${safeName}`);
+  const circle = card.querySelector('.status-circle');
+  const btnGreen = card.querySelectorAll('.st-btn')[0];
+  const btnRed = card.querySelectorAll('.st-btn')[1];
+
+  if (currentStatuses[name] === status) {
+    delete currentStatuses[name];
+    delete currentSubs[name];
+    card.className = 'student-card';
+    circle.textContent = '—';
+    btnGreen.classList.remove('active-green');
+    btnRed.classList.remove('active-red');
+    if (subPanel) subPanel.classList.remove('open');
+    return;
+  }
+
+  currentStatuses[name] = status;
+  if (status === 'attended') {
+    delete currentSubs[name];
+    card.className = 'student-card attended';
+    circle.textContent = '✓';
+    btnGreen.classList.add('active-green');
+    btnRed.classList.remove('active-red');
+    if (subPanel) subPanel.classList.remove('open');
+  } else {
+    card.className = 'student-card absent';
+    circle.textContent = '✕';
+    btnRed.classList.add('active-red');
+    btnGreen.classList.remove('active-green');
+    if (subPanel) subPanel.classList.add('open');
+  }
+}
+
+function setSub(studentName, subName) {
+  const safeName = studentName.replace(/\s/g,'_');
+  const subLabel = document.getElementById(`sublabel-${safeName}`);
+  if (subName) {
+    currentStatuses[studentName] = 'substituted';
+    currentSubs[studentName] = subName;
+    const card = document.getElementById(`card-${safeName}`);
+    card.className = 'student-card substituted';
+    card.querySelector('.status-circle').textContent = '↔';
+    if (subLabel) { subLabel.textContent = '↔ SUSTITUCIÓN: ' + subName; subLabel.classList.add('show'); }
+  } else {
+    currentStatuses[studentName] = 'absent';
+    delete currentSubs[studentName];
+    const card = document.getElementById(`card-${safeName}`);
+    card.className = 'student-card absent';
+    if (subLabel) { subLabel.textContent = ''; subLabel.classList.remove('show'); }
+  }
+}
+
+function setFlex(slotId, studentName) {
+  currentFlex[slotId] = studentName || null;
+}
+
+function toggleHaroldAbsent() {
+  terapAusente = !terapAusente;
+  const btn = document.getElementById('yo-falte-btn');
+  btn.classList.toggle('active', terapAusente);
+  btn.textContent = terapAusente
+    ? '✓ Marcado: yo falté — este día no se factura'
+    : '🤒 Yo falté hoy (no se factura este día)';
+  const dateVal = document.getElementById('attendance-date').value;
+  if (!dateVal) return;
+  const d = new Date(dateVal + 'T12:00:00');
+  const dayName = DAYS[d.getDay()];
+  const students = (SCHEDULE[dayName] || []).filter(s => !s.flex);
+  if (terapAusente) {
+    students.forEach(s => { currentStatuses[s.name] = 'harold-absent'; });
+  } else {
+    students.forEach(s => { if (currentStatuses[s.name] === 'harold-absent') delete currentStatuses[s.name]; });
+  }
+  renderStudentCards(SCHEDULE[dayName] || []);
+}
+
+async function saveAttendance() {
+  const dateVal = document.getElementById('attendance-date').value;
+  if (!dateVal) { showToast('⚠️ Selecciona una fecha primero'); return; }
+
+  const d = new Date(dateVal + 'T12:00:00');
+  const dayName = DAYS[d.getDay()];
+  const students = (SCHEDULE[dayName] || []).filter(s => !s.flex);
+
+  attendance[dateVal] = {
+    statuses: { ...currentStatuses },
+    subs: { ...currentSubs },
+    flex: { ...currentFlex },
+    terapAusente,
+  };
+
+  saveData();
+  updatePendientesBadge();
+  showToast('💓 Asistencia guardada');
+}
+
+// ── DEBO (reposiciones / compensatorias, manual) ──────────────
+let tipoSel = 'Reposición';
+let qtySel = 1;
+let showDone = false;
+
+function fmtDate(iso) { const p = iso.split('-'); return `${p[2]}/${p[1]}`; }
+function todayISO() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+function totalPendiente() {
+  return deudas.reduce((acc, d) => acc + Math.max(0, d.total - d.dadas.length), 0);
+}
+
+function updatePendientesBadge() {
+  const n = totalPendiente();
+  const tab = document.getElementById('tab-btn-pendientes');
+  const existing = tab.querySelector('.badge');
+  if (existing) existing.remove();
+  if (n > 0) {
+    const b = document.createElement('span');
+    b.className = 'badge'; b.textContent = n;
+    tab.appendChild(b);
+  }
+}
+
+function fillStudentSelect() {
+  const sel = document.getElementById('debo-student');
+  if (sel.options.length) return;
+  sel.innerHTML = ALL_STUDENTS.map(st => `<option value="${st.name}">${st.name}</option>`).join('');
+}
+function toggleAddForm() {
+  fillStudentSelect();
+  document.getElementById('add-form').classList.toggle('open');
+}
+function setTipo(btn) {
+  tipoSel = btn.dataset.v;
+  document.querySelectorAll('#debo-tipo button').forEach(b => b.classList.toggle('on', b === btn));
+}
+function stepQty(n) {
+  qtySel = Math.max(1, Math.min(60, qtySel + n));
+  document.getElementById('debo-qty').textContent = qtySel;
+}
+function addDeuda() {
+  const name = document.getElementById('debo-student').value;
+  const nota = document.getElementById('debo-nota').value.trim();
+  if (!name) return;
+  // Si ya existe una deuda activa del mismo estudiante y tipo, se suma ahí
+  const existing = deudas.find(d => d.name === name && d.tipo === tipoSel && d.dadas.length < d.total);
+  if (existing) {
+    existing.total += qtySel;
+    if (nota) existing.nota = existing.nota ? existing.nota + ' · ' + nota : nota;
+  } else {
+    deudas.push({ id: Date.now(), name, tipo: tipoSel, total: qtySel, dadas: [], nota, creado: todayISO() });
+  }
+  saveData();
+  qtySel = 1; document.getElementById('debo-qty').textContent = 1;
+  document.getElementById('debo-nota').value = '';
+  document.getElementById('add-form').classList.remove('open');
+  updatePendientesBadge(); renderPendientes();
+  showToast(`💓 Guardado: ${name}`);
+}
+function findDeuda(id) { return deudas.find(d => d.id === id); }
+function darUna(id) {
+  const d = findDeuda(id);
+  if (!d || d.dadas.length >= d.total) return;
+  d.dadas.push(todayISO());
+  saveData(); updatePendientesBadge(); renderPendientes();
+  showToast(d.dadas.length >= d.total ? `🎉 ¡Completaste las de ${d.name}!` : `✓ ${d.dadas.length} de ${d.total} dadas`);
+}
+function deshacer(id) {
+  const d = findDeuda(id);
+  if (!d || !d.dadas.length) return;
+  d.dadas.pop();
+  saveData(); updatePendientesBadge(); renderPendientes();
+  showToast('↶ Deshecho');
+}
+function ajustarTotal(id, n) {
+  const d = findDeuda(id);
+  if (!d) return;
+  d.total = Math.max(Math.max(1, d.dadas.length), d.total + n);
+  saveData(); updatePendientesBadge(); renderPendientes();
+}
+function borrarDeuda(id) {
+  const d = findDeuda(id);
+  if (!d) return;
+  if (!confirm(`¿Borrar las terapias que debes de ${d.name}?`)) return;
+  deudas = deudas.filter(x => x.id !== id);
+  saveData(); updatePendientesBadge(); renderPendientes();
+}
+function toggleDone() { showDone = !showDone; renderPendientes(); }
+
+function debtCard(d) {
+  const done = d.dadas.length >= d.total;
+  const pct = Math.round((d.dadas.length / d.total) * 100);
+  const falta = d.total - d.dadas.length;
+  return `<div class="debt-card ${done ? 'done' : ''}">
+    <div class="debt-top">
+      <div class="debt-name">${d.name}</div>
+      <span class="tipo-pill ${d.tipo === 'Reposición' ? 'tipo-rep' : 'tipo-comp'}">${d.tipo}</span>
+    </div>
+    <div class="debt-count"><b>${d.dadas.length} de ${d.total}</b> dadas ${done ? '· ✓ completada' : `· faltan ${falta}`}</div>
+    <div class="bar"><div style="width:${pct}%"></div></div>
+    ${d.nota ? `<div class="debt-note">${d.nota}</div>` : ''}
+    ${d.dadas.length ? `<div class="debt-dates">Dadas: ${d.dadas.map(fmtDate).join(', ')}</div>` : ''}
+    <div class="debt-actions">
+      ${done ? '' : `<button class="d-btn main" onclick="darUna(${d.id})">✓ Di una</button>`}
+      ${d.dadas.length ? `<button class="d-btn" onclick="deshacer(${d.id})">↶</button>` : ''}
+      <button class="d-btn" onclick="ajustarTotal(${d.id},-1)">−1</button>
+      <button class="d-btn" onclick="ajustarTotal(${d.id},1)">+1</button>
+      <button class="d-btn del" onclick="borrarDeuda(${d.id})">🗑</button>
+    </div>
+  </div>`;
+}
+
+function renderPendientes() {
+  fillStudentSelect();
+  const total = totalPendiente();
+  const activas = deudas.filter(d => d.dadas.length < d.total).sort((a,b) => a.name.localeCompare(b.name));
+  const hechas  = deudas.filter(d => d.dadas.length >= d.total);
+  const nEst = new Set(activas.map(d => d.name)).size;
+
+  document.getElementById('debo-summary').innerHTML = `<div class="debo-total">
+    <div><h2>${total ? 'Terapias por dar' : '¡Al día! 💓'}</h2>
+    <p>${total ? `${nEst} estudiante${nEst === 1 ? '' : 's'}` : 'No debes terapias ahora mismo'}</p></div>
+    <div class="debo-num">${total}<span>pendientes</span></div>
+  </div>`;
+
+  let html = activas.length ? activas.map(debtCard).join('') : '';
+  if (hechas.length) {
+    html += `<div class="done-title" onclick="toggleDone()">${showDone ? '▾' : '▸'} Completadas (${hechas.length})</div>`;
+    if (showDone) html += hechas.map(debtCard).join('');
+  }
+  document.getElementById('pendientes-list').innerHTML = html;
+}
+
+// ── HISTORIAL ─────────────────────────────────────────────────
+function renderHistorial() {
+  const list = document.getElementById('historial-list');
+  const dates = Object.keys(attendance).sort().reverse();
+  if (!dates.length) {
+    list.innerHTML = '<div class="empty-msg">Sin registros aún</div>';
+    return;
+  }
+  list.innerHTML = dates.map(date => {
+    const data = attendance[date];
+    const d = new Date(date + 'T12:00:00');
+    const dayName = DAYS[d.getDay()];
+    const dateParts = date.split('-');
+    const dateStr = `${dayName} ${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+    if (data.terapAusente) {
+      return `<div class="history-card">
+        <div class="history-card-header" onclick="this.nextElementSibling.classList.toggle('open')">
+          <span class="history-date">${dateStr}</span>
+          <span class="history-count purple-badge">YO FALTÉ</span>
+        </div>
+        <div class="history-body">
+          <span class="history-pill harold-pill">Emmarí ausente — día no facturado</span>
+        </div>
+      </div>`;
+    }
+
+    const attended = Object.entries(data.statuses || {}).filter(([,v]) => v === 'attended').map(([k]) => k);
+    const absent   = Object.entries(data.statuses || {}).filter(([,v]) => v === 'absent').map(([k]) => k);
+    const subs     = Object.entries(data.statuses || {}).filter(([,v]) => v === 'substituted').map(([k]) => k);
+    const flexStudents = Object.values(data.flex || {}).filter(Boolean);
+
+    return `<div class="history-card">
+      <div class="history-card-header" onclick="this.nextElementSibling.classList.toggle('open')">
+        <span class="history-date">${dateStr}</span>
+        <span class="history-count">${attended.length + flexStudents.length} ASISTIERON</span>
+      </div>
+      <div class="history-body">
+        ${attended.map(n => `<span class="history-pill">✓ ${n}</span>`).join('')}
+        ${flexStudents.map(n => `<span class="history-pill flex-pill">⊕ ${n}</span>`).join('')}
+        ${absent.map(n => `<span class="history-pill absent-pill">✕ ${n}</span>`).join('')}
+        ${subs.map(n => `<span class="history-pill sub-pill">↔ ${n}</span>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── INVOICE ───────────────────────────────────────────────────
+function generateInvoice() {
+  const start = document.getElementById('period-start').value;
+  const end   = document.getElementById('period-end').value;
+  const numFact = document.getElementById('num-factura').value || 'OT-001';
+
+  if (!start || !end) { showToast('⚠️ Selecciona el período'); return; }
+
+  const startD = new Date(start + 'T12:00:00');
+  const endD   = new Date(end   + 'T12:00:00');
+
+  // Collect attended sessions per student
+  const studentData = {}; // name → { dates: [], rate }
+
+  for (const [date, data] of Object.entries(attendance)) {
+    const d = new Date(date + 'T12:00:00');
+    if (d < startD || d > endD) continue;
+    if (data.terapAusente) continue;
+
+    const dayNum = parseInt(date.split('-')[2]);
+
+    // Regular students
+    for (const [name, status] of Object.entries(data.statuses || {})) {
+      if (status === 'attended') {
+        if (!studentData[name]) {
+          const info = getStudentInfo(name);
+          studentData[name] = { dates: [], rate: info.rate };
+        }
+        studentData[name].dates.push(dayNum);
+      }
+    }
+
+    // Flex slot students
+    for (const studentName of Object.values(data.flex || {})) {
+      if (!studentName) continue;
+      if (!studentData[studentName]) {
+        const info = getStudentInfo(studentName);
+        studentData[studentName] = { dates: [], rate: info.rate };
+      }
+      if (!studentData[studentName].dates.includes(dayNum)) {
+        studentData[studentName].dates.push(dayNum);
+      }
+    }
+  }
+
+  if (!Object.keys(studentData).length) {
+    showToast('⚠️ Sin asistencia registrada en ese período');
+    return;
+  }
+
+  // Sort by name
+  const sorted = Object.entries(studentData).sort((a,b) => a[0].localeCompare(b[0]));
+
+  const startLabel = `${startD.getDate()} de ${MONTHS[startD.getMonth()]} de ${startD.getFullYear()}`;
+  const endLabel   = `${endD.getDate()} de ${MONTHS[endD.getMonth()]} de ${endD.getFullYear()}`;
+  const periodLabel = `${startD.getDate()}-${endD.getDate()} de ${MONTHS[endD.getMonth()]} de ${endD.getFullYear()}`;
+
+  let subtotal = 0;
+  const rows = sorted.map(([name, data]) => {
+    data.dates.sort((a,b)=>a-b);
+    const count = data.dates.length;
+    const total = count * data.rate;
+    subtotal += total;
+    return { name, dates: data.dates.join(','), count, rate: data.rate, total };
+  });
+
+  const descuento = subtotal * 0.10;
+  const totalNeto = subtotal - descuento;
+
+  const rowsHTML = rows.map(r => `
+    <tr>
+      <td>${r.name}</td>
+      <td style="text-align:center">${r.dates}</td>
+      <td style="text-align:center">${r.count}x$${r.rate}</td>
+      <td style="text-align:right">$${r.total.toFixed(2)}</td>
+    </tr>`).join('');
+
+  document.getElementById('invoice-output').innerHTML = `
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px">
+      <button class="print-btn" onclick="window.print()">🖨 IMPRIMIR</button>
+      <button class="print-btn" onclick="exportPDF()" style="border-color:var(--rose);color:var(--rose)">📄 EXPORTAR PDF</button>
+    </div>
+    <div class="invoice-preview" id="inv-preview">
+      <div class="inv-header">
+        <div>
+          <div class="inv-name">Emmarí Vargas</div>
+          <div class="inv-lic">Asistente de Terapia Ocupacional</div>
+        </div>
+        <div style="text-align:right">
+          <div class="inv-title">INVOICE</div>
+          <div class="inv-meta">
+            ESPECIALIDAD: Terapia Ocupacional<br>
+            FECHA DE SERVICIO: ${periodLabel}<br>
+            NUMERO DE FACTURA: ${numFact}
+          </div>
+        </div>
+      </div>
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>NOMBRE DE ESTUDIANTE</th>
+            <th style="text-align:center">INTERVENCIONES</th>
+            <th style="text-align:center">TERAPIAS x $</th>
+            <th style="text-align:right">TOTAL $</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHTML}
+          <tr>
+            <td colspan="3" style="text-align:right;font-weight:700;padding-top:10px">SUB TOTAL</td>
+            <td style="text-align:right;font-weight:700">$${subtotal.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td colspan="3" style="text-align:right;color:#cc2200;font-weight:700">10% (descuento)</td>
+            <td style="text-align:right;color:#cc2200;font-weight:700">-$${descuento.toFixed(2)}</td>
+          </tr>
+          <tr>
+            <td colspan="3" style="text-align:right;color:#006633;font-weight:800;font-size:0.95rem">TOTAL NETO</td>
+            <td style="text-align:right;color:#006633;font-weight:800;font-size:0.95rem">$${totalNeto.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="inv-signatures">
+        <div><div class="sig-line"></div>FIRMA CORPORACIÓN</div>
+        <div><div class="sig-line"></div>FIRMA DEL TERAPEUTA</div>
+        <div><div class="sig-line"></div>FECHA DE PAGO</div>
+        <div><div class="sig-line"></div>NÚM. CHEQUE</div>
+      </div>
+    </div>`;
+}
+
+// ── EXPORT PDF ────────────────────────────────────────────────
+function exportPDF() {
+  const preview = document.querySelector('.invoice-preview');
+  if (!preview) { showToast('⚠️ Genera la factura primero'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+
+  doc.setFont('helvetica','bold'); doc.setFontSize(14);
+  doc.text('Emmarí Vargas', 14, 20);
+  doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('Asistente de Terapia Ocupacional', 14, 26);
+  doc.setFontSize(20); doc.setFont('helvetica','bold');
+  doc.text('INVOICE', 196, 20, { align: 'right' });
+
+  const metaEl = preview.querySelector('.inv-meta');
+  if (metaEl) {
+    doc.setFontSize(8); doc.setFont('helvetica','normal');
+    metaEl.innerText.split('\n').filter(Boolean).forEach((line, i) => {
+      doc.text(line.trim(), 196, 26 + (i * 4.5), { align: 'right' });
+    });
+  }
+  doc.setLineWidth(0.5); doc.line(14, 38, 196, 38);
+
+  const headers = [['Nombre de Estudiante','Intervenciones','Terapias x $','Total $']];
+  const rows = [];
+  preview.querySelectorAll('.inv-table tbody tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')].map(td => td.innerText.trim());
+    if (cells.length === 4 && !cells[0].includes('TOTAL') && !cells[0].includes('descuento') && !cells[0].includes('SUB')) {
+      rows.push(cells);
+    }
+  });
+
+  // Rebuild rows with type column
+  const tableRows = [];
+  preview.querySelectorAll('.inv-table tbody tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')];
+    if (cells.length === 4) {
+      const thirdCell = cells[2].innerText.trim();
+      if (!cells[0].innerText.includes('TOTAL') && !cells[0].innerText.includes('descuento') && !cells[0].innerText.includes('SUB')) {
+        tableRows.push([
+          cells[0].innerText.trim(),
+          cells[1].innerText.trim(),
+          thirdCell,
+          cells[3].innerText.trim()
+        ]);
+      }
+    }
+  });
+
+  doc.autoTable({
+    head: headers,
+    body: tableRows,
+    startY: 42,
+    styles: { fontSize: 7.5, cellPadding: 2.5 },
+    headStyles: { fillColor: [26,23,20], textColor: 255, fontStyle: 'bold', fontSize: 7 },
+    alternateRowStyles: { fillColor: [245,242,238] },
+    columnStyles: {
+      0: { cellWidth: 74 }, 1: { cellWidth: 50, halign: 'center' },
+      2: { cellWidth: 32, halign: 'center' }, 3: { cellWidth: 30, halign: 'right' }
+    },
+    margin: { left: 14, right: 14 }
+  });
+
+  // Totales (sub total, descuento, total neto)
+  let ty = doc.lastAutoTable.finalY + 7;
+  preview.querySelectorAll('.inv-table tbody tr').forEach(tr => {
+    const cells = [...tr.querySelectorAll('td')];
+    if (cells.length === 2) {
+      doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
+      doc.text(cells[0].innerText.trim(), 160, ty, { align: 'right' });
+      doc.text(cells[1].innerText.trim(), 196, ty, { align: 'right' });
+      ty += 5.5;
+    }
+  });
+  const finalY = ty + 14;
+  const sigCols = [14, 64, 124, 160];
+  const sigLabels = ['FIRMA CORPORACIÓN','FIRMA DEL TERAPEUTA','FECHA DE PAGO','NÚM. CHEQUE'];
+  sigCols.forEach((x,i) => {
+    doc.setLineWidth(0.3); doc.line(x, finalY, x+44, finalY);
+    doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text(sigLabels[i], x, finalY+4);
+  });
+
+  const numFact = document.getElementById('num-factura').value || 'OT-001';
+  doc.save("StarBright_OT_" + numFact + ".pdf");
+  showToast('✓ PDF DESCARGADO');
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+(() => {
+  loadData();
+  updatePendientesBadge();
+  const today = new Date();
+  const yyyy = today.getFullYear();
+  const mm = String(today.getMonth()+1).padStart(2,'0');
+  const dd = String(today.getDate()).padStart(2,'0');
+  const todayStr = `${yyyy}-${mm}-${dd}`;
+  document.getElementById('attendance-date').value = todayStr;
+  renderStudents();
+
+  const startInput = document.getElementById('period-start');
+  const endInput   = document.getElementById('period-end');
+  const day = today.getDate();
+  if (day <= 15) {
+    startInput.value = `${yyyy}-${mm}-01`;
+    endInput.value   = `${yyyy}-${mm}-15`;
+  } else {
+    const lastDay = new Date(yyyy, today.getMonth()+1, 0).getDate();
+    startInput.value = `${yyyy}-${mm}-16`;
+    endInput.value   = `${yyyy}-${mm}-${lastDay}`;
+  }
+})();
+</script>
+</body>
+</html>
